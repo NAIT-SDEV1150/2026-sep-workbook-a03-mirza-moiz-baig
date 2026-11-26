@@ -83,3 +83,13 @@ class UserCard extends HTMLElement {
 }
 
 customElements.define('user-card', UserCard);
+/**
+ * Styling Hooks
+
+:host styles the custom element from inside its own shadow root.
+:host() targets the host only when it matches a selector, such as an attribute.
+::slotted() styles apply to light-DOM content assigned to a slot
+::slotted() styles from shadow DOM.
+CSS custom properties let the page provide theme values to the component.
+part and ::part expose specific internal elements for external styling.
+ */

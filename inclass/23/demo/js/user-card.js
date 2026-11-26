@@ -18,7 +18,11 @@ template.innerHTML = `
       background: #ffffff;
       color: #172033;
     }
-
+      :host([followed]) .card {
+      border-color: #0f766e;
+      border-width: 2px;
+      box-shadow: 0 0 0 3px #ccfbf1;
+     }
     img {
       width: 72px;
       height: 72px;
@@ -63,6 +67,8 @@ template.innerHTML = `
 
 class UserCard extends HTMLElement {
   // TODO: Add private fields for followed state and user data.
+  #followed = false; // completely private fields
+  #user = null;// can be read or set through getters and setters.
 
   constructor() {
     super();
@@ -74,7 +80,8 @@ class UserCard extends HTMLElement {
     this.nameElement = content.querySelector('h2');
     this.locationElement = content.querySelector('.location');
     this.aboutElement = content.querySelector('.about');
-    // TODO: Add our button and bind its handler to this instance
+    this.button = content.querySelector('button');
+    this.handleButtonClick = this.handleButtonClick.bind(this);
 
     shadow.append(content);
   }
@@ -90,15 +97,24 @@ class UserCard extends HTMLElement {
 
   static get observedAttributes() {
     // TODO: Observe attributes that should sync to component state.
-    return [];
+    return ['avatar', 'followed'];
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
-    // TODO: Sync observed attribute changes to component state.
+    if (oldValue === newValue) {
+      return;
+    }
+    if ( name === 'avatar') {
+      this.image.src = newValue || 'assets/avatars/clarence-james.jpg';
+    }
+    if ( name === 'followed') {
+      this.setFollowed(newValue !== null, false);
+    }
   }
 
   set user(value) {
-    // TODO: Store the user object and render the card.
+    this.#user = value;
+    this.render();
   }
 
   get user() {
@@ -107,8 +123,7 @@ class UserCard extends HTMLElement {
   }
 
   get followed() {
-    // TODO: Return the current followed state.
-    return false;
+    return this.#followed;
   }
 
   follow() {
@@ -128,8 +143,56 @@ class UserCard extends HTMLElement {
   }
 
   render() {
-    // TODO: Render the current user information
+    const user = this.#user;
+
+    if(user && this.shadowRoot) {
+      this.setAttribute('user-id', user.id);
+      this.setAttribute('avatar', user.avatar);
+      this.nameElement.textContent = user.name;
+      this.locationElement.textContent = user.location;
+      this.aboutElement.textContent = user.about;
+      this.image.alt = `Profile photo for ${user.name}`;
+      this.button.textContent = this.#followed ? 'Following' : 'Follow'; 
+    }
+
   }
 }
 
 customElements.define('user-card', UserCard);
+
+/**
+ * COMPONENT STATE:
+ * It is the data that a component remembers and manages internally.
+ * A component is a resuable piece of UI(user interface).
+ * Component State is the information that the component currently remembers.
+ * When the state changes, component needs to update its UI.
+ * State can store:
+ * 1) NUMBER
+ * 2) STRING
+ * 3) BOOLEAN
+ * 4) ARRAY
+ * 5) OBJECT
+ * 6) FORM DATA.
+ */
+// until this point of time, user-card was just a static component, now we willl convert that to a stateful component.
+/**
+ * Attributes are strings.
+ * Properties can hold richer JS values(like user object in this code).
+ * This component will expose;
+ * 1) a user setter and getter
+ * 2) a read-only followed getter
+ * 3) follow() and unfollow() methods
+ * 4) internal followed state.
+ */
+
+/**
+ * connectedCallback(): Runs when an element is added to the DOM.
+ * 1) addEventListeners
+ * 2) set variables/ initialization
+ * disconnectedCallback(): Runs when an element is removed from the DOM.
+ * 1) removeEventListener
+ * static get ObervedAttributes(): watch for changes throughout the lifecycle of the component.
+ * 
+ * attributeChangedCallback(): whenever an attribute inside observedAttributes changes, run this code.
+ * 
+ */
