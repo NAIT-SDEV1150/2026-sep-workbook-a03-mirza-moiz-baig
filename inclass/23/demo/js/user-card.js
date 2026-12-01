@@ -66,7 +66,6 @@ template.innerHTML = `
 `;
 
 class UserCard extends HTMLElement {
-  // TODO: Add private fields for followed state and user data.
   #followed = false; // completely private fields
   #user = null;// can be read or set through getters and setters.
 
@@ -81,25 +80,24 @@ class UserCard extends HTMLElement {
     this.locationElement = content.querySelector('.location');
     this.aboutElement = content.querySelector('.about');
     this.button = content.querySelector('button');
-    this.handleButtonClick = this.handleButtonClick.bind(this);
+    this.handleButtonClick = this.handleButtonClick.bind(this); // binds the meaning of "this" keyword for this particular method.
 
     shadow.append(content);
   }
 
-  connectedCallback() {
-    // TODO: Add the button event listener.
-    // TODO: Render any user data that was set before the element connected.
+  connectedCallback() { // is important because its where and when the event listener is attached to the button.
+    this.button.addEventListener('click', this.handleButtonClick);
+    this.render();
   }
 
-  disconnectedCallback() {
-    // TODO: Remove the button event listener.
+  disconnectedCallback() { // is important bcz we dont want event listeners on our user-card instances if that instance is removed from the page.
+    this.button.removeEventListener('click', this.handleButtonClick);
   }
 
   static get observedAttributes() {
-    // TODO: Observe attributes that should sync to component state.
     return ['avatar', 'followed'];
   }
-
+  
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue) {
       return;
@@ -118,7 +116,6 @@ class UserCard extends HTMLElement {
   }
 
   get user() {
-    // TODO: Return the current user object.
     return null;
   }
 
@@ -127,19 +124,33 @@ class UserCard extends HTMLElement {
   }
 
   follow() {
-    // TODO: Set followed state to true.
+    this.setFollowed(true);
   }
 
   unfollow() {
-    // TODO: Set followed state to false.
+    this.setFollowed(false);
   }
 
   handleButtonClick() {
-    // TODO: Toggle the followed state when the button is clicked.
+    this.setFollowed(!this.#followed);
   }
 
   setFollowed(value, emitEvent = true) {
-    // TODO: Set the followed state and trigger an event dispatch
+    this.#followed = Boolean(value);
+    this.button.textContent = this.#followed ? 'Following' : 'Follow';
+    this.toggleAttribute('followed', this.#followed);
+    // <user-card followed>
+    // .toggleAttribute('followed', this.#followed) will ensure CSS and state stay aligned.
+    if (emitEvent) {
+      this.dispatchEvent(new CustomEvent('follow-change', {
+        detail: {
+          id: this.#user?.id ?? this.getAttribute('user-id') ?? null,
+          followed: this.#followed,
+        },// detail allows you  to pass custom data along with a custom event so other elements can access that data when they receive the event.
+        bubbles: true, //  allow the event to travel upward in the DOM tree.
+        composed: true, // allows the event to cross the shadow DOM boundary
+      }));
+    }
   }
 
   render() {
@@ -154,7 +165,6 @@ class UserCard extends HTMLElement {
       this.image.alt = `Profile photo for ${user.name}`;
       this.button.textContent = this.#followed ? 'Following' : 'Follow'; 
     }
-
   }
 }
 
@@ -174,7 +184,7 @@ customElements.define('user-card', UserCard);
  * 5) OBJECT
  * 6) FORM DATA.
  */
-// until this point of time, user-card was just a static component, now we willl convert that to a stateful component.
+// until this point of time, user-card was just a static component, now we will convert that to a stateful component.
 /**
  * Attributes are strings.
  * Properties can hold richer JS values(like user object in this code).
@@ -194,5 +204,4 @@ customElements.define('user-card', UserCard);
  * static get ObervedAttributes(): watch for changes throughout the lifecycle of the component.
  * 
  * attributeChangedCallback(): whenever an attribute inside observedAttributes changes, run this code.
- * 
  */

@@ -5,7 +5,8 @@ const userList = document.querySelector('#user-list');
 const followCount = document.querySelector('#follow-count');
 
 function updateFollowCount() {
-  // TODO: Count followed cards and update followCount.
+  const followedCards = userList.querySelectorAll('user-card[followed]');// <user-card followed>>
+  followCount.textContent = `Following ${followedCards.length} user${followedCards.length === 1 ? '' : 's'}.`;
 }
 
 function renderUser(user) {
@@ -14,8 +15,12 @@ function renderUser(user) {
   userList.append(card);
 }
 
-userList.addEventListener('follow-change', () => {
-  // TODO: Update the follow count when a card dispatches follow-change.
+userList.addEventListener('follow-change', (event) => {
+  console.log('follow-change', event.detail);
+  updateFollowCount();
 });
 
 users.forEach(renderUser);
+
+userList.querySelector('user-card')?.follow();
+updateFollowCount();
