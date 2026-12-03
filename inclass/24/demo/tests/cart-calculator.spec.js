@@ -44,3 +44,15 @@ describe('cart calculations', () => {
     expect(action).toThrow('between 0 and 1');
   });
 });
+/**
+ * Automated tests are code that checks other code. A unit test checks one small unit in isolation, usually a function or module. Integration tests check whether multiple pieces work together. End-to-end tests check a user-like workflow through a running application. Manual exploratory testing still matters because humans notice confusing behavior that a scripted test may not describe.
+
+Vitest test names should describe behavior, not implementation. Prefer test names like “throws for an invalid discount rate” over “calls applyDiscount.” Students should learn that a useful failure message points to a specific expectation.
+
+The TDD loop is:
+
+Red: write a failing test that describes the behavior you want.
+Green: write the simplest code that makes the test pass.
+Refactor: improve the code while keeping the tests passing.
+Coverage reports show which lines, branches, and functions executed during the test run. High coverage can still miss important cases if the expectations are weak, so coverage is a prompt for better questions rather than a final grade for quality.
+ */
