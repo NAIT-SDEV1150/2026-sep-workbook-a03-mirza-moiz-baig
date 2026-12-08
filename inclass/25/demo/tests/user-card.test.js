@@ -13,7 +13,7 @@ function renderCard(user = testUser) {
 
 afterEach(() => {
   document.body.innerHTML = '';
-  vi.unstubAllGlobals();
+  vi.unstubAllGlobals();// fetch, window, document
 });
 
 describe('user-card', () => {
