@@ -39,7 +39,26 @@ describe('profile service', () => {
     expect(requestURL.searchParams.get('inc')).toBe('name,location,email,login,picture,nat');
   });
 
-  it('returns mapped profile data from a mocked Random User API response', ())
+  it('returns mapped profile data from a mocked Random User API response', async () => {
+    // arrange is handled by msw
+    // act
+    const profiles = await fetchUserProfiles();
+    // assert
+    expect(profiles).toEqual(testUsers);
+  })
 
-  it.todo('throws when the mocked Random User API response is not ok');
+  it('throws when the mocked Random User API response is not ok', async () => {
+    // arrange
+    server.use( // registers an MSW handler
+      http.get(randomUserApiUrl, () => new HttpResponse(null, { status:503 }))
+    );
+    // new HttpResponse creates a simulated HTTP response
+    //status:503, server unavailable
+
+    // act
+    const action = () => fetchUserProfiles();
+
+    // assert
+    await expect(action).rejects.toThrow('Could not load random users.');
+  });
 });
