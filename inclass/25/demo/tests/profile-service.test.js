@@ -23,9 +23,23 @@ describe('profile service', () => {
   // Fill these in during class. Start with the smallest direct fetch stub,
   // then move to MSW so the service can call the real Random User URL while
   // the test still receives deterministic data.
-  it.todo('can replace fetch with a stub during a test');
+  it('can replace fetch with a stub during a test', async () => {
+    // arrange
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ results: [randomUserResponse.results[0]]}),
+    })))
+    // Act
+    const profile = await fetchUserProfiles(1);
+    // Assert
+    expect(profile).toEqual([testUsers[0]]);
+    const requestURL = fetch.mock.calls[0][0];
+    expect(requestURL.origin + requestURL.pathname).toBe(randomUserApiUrl);
+    expect(requestURL.searchParams.get('results')).toBe('1');
+    expect(requestURL.searchParams.get('inc')).toBe('name,location,email,login,picture,nat');
+  });
 
-  it.todo('returns mapped profile data from a mocked Random User API response');
+  it('returns mapped profile data from a mocked Random User API response', ())
 
   it.todo('throws when the mocked Random User API response is not ok');
 });

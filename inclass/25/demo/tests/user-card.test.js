@@ -95,22 +95,46 @@ describe('user-card', () => {
     expect(card.shadowRoot.querySelector('button').textContent).toBe('Following');
   });
 
-  it('dispatches a bubbling and composed follow-change event', () => {
-    // arrange
-    const card = renderCard();
-    const listener = vi.fn();
-    document.body.addEventListener('follow-change', listener);
-    
-    // act
-    card.shadowRoot.querySelector('button').click();
-    // assert
-    expect(listener).toHaveBeenCalledTimes(1);
-    const event = listener.mock.calls[0][0];
-    expect(event.detail).toEqual({
-      id: '2788dcba-54f4-4bc6-9233-a5da11845daa',
-      followed: true,
-    });
-    expect(event.bubbles).toBe(true);
-    expect(event.composed).toBe(true);
+
+it('dispatches a bubbling and composed follow-change event', () => {
+  // Arrange
+  const card = renderCard();
+  const listener = vi.fn();
+  // Creates a mock function that records whenever it is called
+  // and stores the arguments passed to it.
+
+  document.body.addEventListener('follow-change', listener);
+  // Registers the mock function as an event listener on document.body.
+  // It will listen for follow-change events that reach the body.
+
+  // Act
+  card.shadowRoot.querySelector('button').click();
+  // Finds the button inside the component's Shadow DOM and simulates a click.
+  // This should trigger the component's follow functionality and dispatch an event.
+
+  // Assert
+  expect(listener).toHaveBeenCalledTimes(1); // Checks that the event listener was called exactly once.
+
+  const event = listener.mock.calls[0][0];
+  // Retrieves the first argument passed to the listener during its first call.
+  // The first argument is the dispatched Event object.
+
+  expect(event.detail).toEqual({
+    // Checks the custom data (payload) attached to the event.
+
+    id: '2788dcba-54f4-4bc6-9233-a5da11845daa',
+    // Checks that the event contains the correct user's unique ID.
+
+    followed: true,
+    // Checks that the user's followed state changed to true.
   });
+
+  expect(event.bubbles).toBe(true);
+  // Checks that the event can propagate upward through the DOM hierarchy.
+
+  expect(event.composed).toBe(true);
+  // Checks that the event can cross the Shadow DOM boundary
+  // and reach elements outside the component.
 });
+  });
+
